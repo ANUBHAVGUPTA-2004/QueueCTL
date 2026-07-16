@@ -23,9 +23,9 @@ graph TD
         W3[Worker Process 3]
     end
     
-    Parent -- Manages -- Spawn/Join --> W1
-    Parent -- Manages -- Spawn/Join --> W2
-    Parent -- Manages -- Spawn/Join --> W3
+    Parent -->|"Manages (Spawn/Join)"| W1
+    Parent -->|"Manages (Spawn/Join)"| W2
+    Parent -->|"Manages (Spawn/Join)"| W3
     
     W1 --> DB
     W2 --> DB
