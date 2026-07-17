@@ -5,7 +5,7 @@ QueueCTL is a minimal, production-grade command-line interface (CLI) background 
 ---
 
 ## Demo Video
-[Watch the CLI demo here](DEMO_LINK_HERE)
+[Watch the CLI demo here](https://drive.google.com/file/d/1Y_JJ_9YOxSYc6pBo5ycAXyFYc9RoQODr/view)
 
 ---
 
