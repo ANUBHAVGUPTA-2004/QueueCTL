@@ -48,11 +48,11 @@ queuectl worker start --count 1
 ```
 **Output:**
 ```
-[2026-07-16 19:45:03,172] [Worker 20344] INFO: Spawning 1 worker processes...
-[2026-07-16 19:45:03,183] [Worker 20344] INFO: All 1 workers spawned. Waiting for execution. Press Ctrl+C to stop.
-[2026-07-16 19:45:03,248] [Worker 20248] INFO: Worker worker_0_c27c3bee started.
-[2026-07-16 19:45:03,260] [Worker 20248] INFO: Claimed job job1: 'echo hello'
-[2026-07-16 19:45:03,287] [Worker 20248] INFO: Job job1 completed successfully.
+[2026-07-17 16:03:43,923] [Worker 17912] INFO: Spawning 1 worker processes...
+[2026-07-17 16:03:43,939] [Worker 17912] INFO: All 1 workers spawned. Waiting for execution. Press Ctrl+C to stop.
+[2026-07-17 16:03:44,065] [Worker 14740] INFO: Worker worker_0_c87f2695_pid_14740 started.
+[2026-07-17 16:03:44,081] [Worker 14740] INFO: Claimed job job1: 'echo hello'
+[2026-07-17 16:03:44,107] [Worker 14740] INFO: Job job1 completed successfully.
 ```
 
 ### Stopping Worker Processes
@@ -74,11 +74,13 @@ queuectl status
 ```
 === Configuration ===
 max_retries: 3
-backoff_base: 2
+backoff_base: 5
 poll_interval_seconds: 1
+timeout_seconds: 300
 
 === Job Counts ===
 pending   : 0
+scheduled : 0
 processing: 0
 completed : 1
 failed    : 0
@@ -96,9 +98,9 @@ queuectl list --state completed
 ```
 **Output:**
 ```
-ID                                   | State      | Attempts | Command                        | Updated At
-----------------------------------------------------------------------------------------------------
-job1                                 | completed  | 1        | echo hello                     | 2026-07-16T14:15:03.289328+00:00
+ID                                   | State            | Priority | Attempts | Worker ID                        | Command                        | Updated At
+--------------------------------------------------------------------------------------------------------------------------------------------------
+job1                                 | completed        | 0        | 1        | worker_0_c87f2695_pid_14740      | echo hello                     | 2026-07-17T10:33:44.107003+00:00
 ```
 
 ### Managing the Dead Letter Queue (DLQ)
@@ -110,16 +112,17 @@ queuectl dlq list
 ```
 ID                                   | Attempts | Command                        | Last Error
 ----------------------------------------------------------------------------------------------------
-job2                                 | 3        | exit 1                         | Command failed with exit code 1. Stderr:
+dead_job                             | 1        | exit 1                         | Command failed with exit code 1.
+Stde...
 ```
 
 - **Re-enqueue a dead job:**
 ```bash
-queuectl dlq retry job2
+queuectl dlq retry dead_job
 ```
 **Output:**
 ```
-Successfully re-enqueued job 'job2' from DLQ.
+Successfully re-enqueued job 'dead_job' from DLQ.
 ```
 
 - **Configure Settings:**
@@ -129,6 +132,45 @@ queuectl config set max-retries 3
 **Output:**
 ```
 Config updated: max-retries = 3
+```
+
+### Viewing Job Logs (Bonus)
+Capture and display the stdout/stderr for a job:
+```bash
+queuectl logs job1
+```
+**Output:**
+```
+=== Command execution log for job 'job1' ===
+Command: echo hello
+--------------------------------------------------
+Stdout:
+hello
+
+Stderr:
+
+```
+
+### Viewing System Metrics (Bonus)
+Display dynamic execution stats:
+```bash
+queuectl metrics
+```
+**Output:**
+```
+=== QueueCTL System Metrics ===
+Total Jobs in DB: 2
+-----------------------------------
+Job States Breakdown:
+  pending   : 1
+  processing: 0
+  completed : 1
+  failed    : 0
+  dead      : 0
+-----------------------------------
+Average Execution Time (Completed): 0.58 seconds
+Retry Rate (Completed/Dead with >1 attempts): 0.0%
+DLQ Rate (Dead / Total): 0.0%
 ```
 
 ---
